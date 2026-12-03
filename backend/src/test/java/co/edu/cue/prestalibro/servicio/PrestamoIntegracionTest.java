@@ -62,6 +62,27 @@ class PrestamoIntegracionTest {
         assertThat(prestamos.countByEstudianteIdAndFechaDevolucionIsNull(estudiante.getId()))
                 .isEqualTo(3);
     }
+    @Test
+    void calculaLaMultaPorRetrasoYRespetaElTope() {
+        Estudiante estudiante = crearEstudiante("Daniela");
+        Libro primerLibro = crearLibro("El túnel", 1);
+        Libro segundoLibro = crearLibro("Clean Code", 1);
+        LocalDate fechaPrestamo = LocalDate.of(2026, 12, 1);
+
+        DetallePrestamo primerPrestamo =
+                servicio.prestar(estudiante.getId(), primerLibro.getId(), fechaPrestamo);
+        DetallePrestamo segundoPrestamo =
+                servicio.prestar(estudiante.getId(), segundoLibro.getId(), fechaPrestamo);
+
+        DetallePrestamo primeraDevolucion =
+                servicio.devolver(primerPrestamo.id(), LocalDate.of(2026, 12, 11));
+        DetallePrestamo segundaDevolucion =
+                servicio.devolver(segundoPrestamo.id(), LocalDate.of(2027, 1, 15));
+
+        assertThat(primeraDevolucion.multa()).isEqualTo(3_000);
+        assertThat(primeraDevolucion.estado()).isEqualTo("DEVUELTO");
+        assertThat(segundaDevolucion.multa()).isEqualTo(20_000);
+    }
     private Estudiante crearEstudiante(String nombre) {
         return estudiantes.save(new Estudiante("cod-" + nombre, nombre));
     }
