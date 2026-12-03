@@ -115,6 +115,23 @@ class PrestamoControllerTest {
                 .andExpect(jsonPath("$.mensaje")
                         .value("El estudiante ya tiene 3 préstamos activos"));
     }
+    // Comprueba que la API rechaza una fecha con formato distinto de AAAA-MM-DD.
+    @Test
+    void rechazaUnaFechaConFormatoInvalido() throws Exception {
+        mockMvc.perform(post("/api/prestamos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "estudianteId": 1,
+                                    "libroId": 4,
+                                    "fechaPrestamo": "01/12/2026"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensaje").value("El cuerpo de la petición no es válido"));
+
+        verifyNoInteractions(servicio);
+    }
     private DetallePrestamo prestamoActivo(Long id) {
         return new DetallePrestamo(id, 1L, "Ana María Gómez", 4L, "El túnel",
                 LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 8), null, 0, "ACTIVO");
