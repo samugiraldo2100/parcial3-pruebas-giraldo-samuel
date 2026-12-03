@@ -4,6 +4,7 @@ import { devolverPrestamosDe, prestarPorApi } from './apoyo.js'
 test.afterEach(async ({ request }) => {
     await devolverPrestamosDe(request, 'Daniela Ospina')
     await devolverPrestamosDe(request, 'Juan Felipe Cárdenas')
+    await devolverPrestamosDe(request, 'Santiago Morales')
 
 })
 test('muestra un error al intentar un cuarto préstamo', async ({ page, request }) => {
@@ -39,4 +40,22 @@ test('registra un préstamo para Daniela Ospina', async ({ page }) => {
         'Préstamo registrado: El túnel para Daniela Ospina. Fecha límite: 2026-12-08'
     )
     await expect(page.getByTestId('prestamos-activos')).toContainText('Daniela Ospina')
+})
+test('devuelve un libro y muestra la multa por retraso', async ({ page, request }) => {
+    await prestarPorApi(request, 'Santiago Morales', 'Clean Code', '2026-12-01')
+
+    await page.goto('/')
+
+    const botonDevolver = page.getByRole('button', {
+        name: 'Devolver Clean Code de Santiago Morales',
+        exact: true,
+    })
+
+    await page.getByLabel('Fecha de devolución', { exact: true }).fill('2026-12-11')
+    await botonDevolver.click()
+
+    await expect(page.getByRole('status')).toHaveText(
+        'Devolución registrada: Clean Code. Multa: $3.000'
+    )
+    await expect(botonDevolver).toHaveCount(0)
 })
