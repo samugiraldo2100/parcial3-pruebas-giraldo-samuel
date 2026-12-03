@@ -354,14 +354,18 @@ En Moodle, **el link de su repositorio** (`https://github.com/<su-usuario>/parci
 
 ## Mi entrega
 
-**Nombre:**
+**Nombre:*Samuel Esetban Giraldo *
 
-**Cómo ejecuté las pruebas** (sistema operativo y comandos):
+**Cómo ejecuté las pruebas** (Utilice Windows, y Intelijj, En `backend` ejecuté `.\mvnw.cmd test`, y en cuanto al fronted ejecuté `npx playwright test`, Todas las pruebas pasaron. ):
 
 **Casos libres** (qué prueba cada uno):
 
-- Punto 1 (caso 1.4):
-- Punto 2 (caso 2.4):
-- Punto 3 (caso 3.4):
+- Punto 1 (caso 1.4): Lo que hice con esta prueba fue verificar que si se devuelve un prestamo el mismo dia de su vencimiento, quede la multa en 0.
+- Punto 2 (caso 2.4): Lo que hice en este punto fue verficar que la API responda con un 400 cuando la fecha del prestamo llega con un formato incrrecto.
+- Punto 3 (caso 3.4): En este punto se verifico que la pantalla muestra un error al intentar presentar un libro que tiene ejemplares que no estan disponibles.
 
 **Observaciones** (defectos encontrados, dificultades):
+
+Tuve fallas al inicio ya que sin querer intente correr un comando de MAVEN desde la carpeta de fronted y como era de esperarse powershell no lo reconocio. Despues de descubrir el error, las corri desde el backend y pasaron Jeje
+
+De resto todo fino, gracias. 
