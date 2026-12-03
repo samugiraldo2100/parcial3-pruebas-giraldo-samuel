@@ -100,6 +100,20 @@ class PrestamoIntegracionTest {
         assertThat(prestamos.findById(prestamo.id()).orElseThrow().getFechaDevolucion())
                 .isEqualTo(primeraDevolucion);
     }
+    // Devolver el libro el día del vencimiento deja la multa en cero.
+    @Test
+    void devolverEnLaFechaLimiteNoGeneraMulta() {
+        Estudiante estudiante = crearEstudiante("Carlos");
+        Libro libro = crearLibro("Ingeniería de software", 1);
+        DetallePrestamo prestamo = servicio.prestar(
+                estudiante.getId(), libro.getId(), LocalDate.of(2026, 12, 1));
+
+        DetallePrestamo devolucion =
+                servicio.devolver(prestamo.id(), LocalDate.of(2026, 12, 8));
+
+        assertThat(devolucion.estado()).isEqualTo("DEVUELTO");
+        assertThat(devolucion.multa()).isZero();
+    }
     private Estudiante crearEstudiante(String nombre) {
         return estudiantes.save(new Estudiante("cod-" + nombre, nombre));
     }
