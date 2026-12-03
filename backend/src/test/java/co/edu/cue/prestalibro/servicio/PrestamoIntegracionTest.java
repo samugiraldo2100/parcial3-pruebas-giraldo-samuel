@@ -83,6 +83,23 @@ class PrestamoIntegracionTest {
         assertThat(primeraDevolucion.estado()).isEqualTo("DEVUELTO");
         assertThat(segundaDevolucion.multa()).isEqualTo(20_000);
     }
+    @Test
+    void rechazaLaSegundaDevolucionYConservaLaFechaOriginal() {
+        Estudiante estudiante = crearEstudiante("Santiago");
+        Libro libro = crearLibro("Clean Code", 1);
+        DetallePrestamo prestamo = servicio.prestar(
+                estudiante.getId(), libro.getId(), LocalDate.of(2026, 12, 1));
+
+        LocalDate primeraDevolucion = LocalDate.of(2026, 12, 5);
+        servicio.devolver(prestamo.id(), primeraDevolucion);
+
+        assertThatThrownBy(() -> servicio.devolver(prestamo.id(), LocalDate.of(2026, 12, 20)))
+                .isInstanceOf(OperacionNoPermitidaException.class)
+                .hasMessage("El préstamo ya fue devuelto");
+
+        assertThat(prestamos.findById(prestamo.id()).orElseThrow().getFechaDevolucion())
+                .isEqualTo(primeraDevolucion);
+    }
     private Estudiante crearEstudiante(String nombre) {
         return estudiantes.save(new Estudiante("cod-" + nombre, nombre));
     }
