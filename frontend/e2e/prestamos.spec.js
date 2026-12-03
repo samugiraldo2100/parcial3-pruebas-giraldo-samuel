@@ -5,6 +5,7 @@ test.afterEach(async ({ request }) => {
     await devolverPrestamosDe(request, 'Daniela Ospina')
     await devolverPrestamosDe(request, 'Juan Felipe Cárdenas')
     await devolverPrestamosDe(request, 'Santiago Morales')
+    await devolverPrestamosDe(request, 'Carlos Andrés Pérez')
 
 })
 test('muestra un error al intentar un cuarto préstamo', async ({ page, request }) => {
@@ -58,4 +59,19 @@ test('devuelve un libro y muestra la multa por retraso', async ({ page, request 
         'Devolución registrada: Clean Code. Multa: $3.000'
     )
     await expect(botonDevolver).toHaveCount(0)
+})
+
+test('muestra un error cuando el libro no tiene ejemplares', async ({ page }) => {
+    await page.goto('/')
+
+    await page.getByLabel('Estudiante', { exact: true })
+        .selectOption({ label: 'Carlos Andrés Pérez' })
+    await page.getByLabel('Libro', { exact: true })
+        .selectOption({ label: 'Estructuras de datos en Java' })
+    await page.getByLabel('Fecha del préstamo').fill('2026-12-01')
+    await page.getByRole('button', { name: 'Prestar', exact: true }).click()
+
+    await expect(page.getByRole('alert')).toHaveText(
+        'El libro no tiene ejemplares disponibles'
+    )
 })
